@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" x-data="localMindApp()" :class="{ 'dark': darkMode }">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalMind - Private Offline AI</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f4ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for Code Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <style>
+        .gradient-bg-light {
+            background: radial-gradient(circle at 0% 0%, #e8edff 0%, #f7f3ff 50%, #e0f2fe 100%);
+        }
+
+        .gradient-bg-dark {
+            background: radial-gradient(circle at 0% 0%, #0f172a 0%, #1e1b4b 50%, #090d16 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 3D Animated Liquid Glass Orb */
+        .orb-3d {
+            background: linear-gradient(135deg, #a855f7 0%, #3b82f6 40%, #06b6d4 70%, #ec4899 100%);
+            border-radius: 50%;
+            box-shadow:
+                0 0 50px rgba(168, 85, 247, 0.5),
+                inset -8px -8px 20px rgba(0, 0, 0, 0.25),
+                inset 8px 8px 20px rgba(255, 255, 255, 0.8);
+            animation: floatOrb 5s ease-in-out infinite, pulseGlow 3s infinite alternate;
+        }
+
+        .orb-eye-dots {
+            box-shadow: 0 0 10px rgba(255,255,255,0.9);
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 35px rgba(168, 85, 247, 0.4); }
+            100% { box-shadow: 0 0 65px rgba(59, 130, 246, 0.7); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 10px; }
+    </style>
+</head>
+<body :class="darkMode ? 'gradient-bg-dark text-slate-100' : 'gradient-bg-light text-slate-800'" class="min-h-screen flex flex-col font-sans transition-colors duration-300 antialiased overflow-hidden">
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: GET STARTED / FIRST-TIME WELCOME SCREEN -->
+    <!-- ========================================================= -->
+    <template x-if="currentScreen === 'welcome'">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="glass-card w-full max-w-md rounded-3xl p-8 flex flex-col items-center text-center shadow-2xl relative overflow-hidden transition-all duration-500">
+
+                <!-- Logo & Brand Header -->
+                <div class="flex items-center gap-2.5 mb-4">
+                    <img src="logo.png" alt="LocalMind Logo" class="w-8 h-8 object-contain rounded-lg shadow-sm">
+                    <span class="font-extrabold text-xl tracking-wide bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">LocalMind</span>
+                </div>
+
+                <!-- Offline Badge -->
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/10 dark:bg-white/10 border border-white/20 text-xs font-semibold text-indigo-600 dark:text-indigo-300 mb-6">
+                    <span>LocalMind v1.0</span>
+                    <span class="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">100% Offline</span>
+                </div>
+
+                <!-- Main Heading -->
+                <h1 class="text-3xl font-extrabold tracking-tight mb-2 text-slate-900 dark:text-white leading-tight">
+                    Your Private AI. <br>
+                    <span class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">Fully Offline.</span>
+                </h1>
+
+                <!-- 3D Liquid Glass Orb Centerpiece -->
+                <div class="my-8 relative flex items-center justify-center">
+                    <div class="w-44 h-44 orb-3d flex items-center justify-center relative">
+                        <div class="absolute inset-0 rounded-full border border-white/30 animate-ping opacity-20"></div>
+                        <!-- Inner Brand Logo over Orb -->
+                        <img src="logo.png" alt="LM Logo" class="w-16 h-16 object-contain z-10 drop-shadow-lg">
+                    </div>
+                </div>
+
+                <!-- Feature Chips -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+                    <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Zero Cloud
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                        <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Private RAM
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-slate-800 border border-indigo-100 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                        <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i> 100% Offline
+                    </span>
+                </div>
+
+                <!-- Tagline -->
+                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mb-8">
+                    Your personal AI assistant running entirely on your local machine. Private offline GGUF model execution, zero telemetry.
+                </p>
+
+                <!-- Get Started Action -->
+                <button @click="completeOnboarding()" class="w-full py-4 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <span>Get Started</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </template>
+
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: MAIN APP / CHAT DASHBOARD -->
+    <!-- ========================================================= -->
+    <template x-if="currentScreen === 'chat'">
+        <div class="h-screen flex overflow-hidden relative">
+
+            <!-- Mobile Sidebar Overlay Backdrop -->
+            <div
+                x-show="sidebarOpen"
+                @click="sidebarOpen = false"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="fixed inset-0 bg-black/50 z-30 lg:hidden backdrop-blur-sm"></div>
+
+            <!-- SIDEBAR NAVIGATION -->
+            <aside
+                :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+                class="fixed lg:relative z-40 w-72 h-full glass-card border-r border-slate-200/50 dark:border-slate-800/50 transition-transform duration-300 ease-in-out flex flex-col justify-between p-4 shrink-0">
+
+                <div>
+                    <!-- Sidebar Header -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2.5">
+                            <img src="logo.png" alt="LocalMind Logo" class="w-8 h-8 object-contain rounded-lg shadow-sm">
+                            <span class="font-extrabold text-lg text-slate-800 dark:text-white tracking-wide">LocalMind</span>
+                        </div>
+                        <button @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- New Chat Button -->
+                    <button @click="resetChat()" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium flex items-center justify-center gap-2 shadow-md transition-all mb-4">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>New Chat</span>
+                    </button>
+
+                    <!-- Search Input -->
+                    <div class="relative mb-4">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                        <input type="text" x-model="searchQuery" placeholder="Search chats..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-200">
+                    </div>
+
+                    <!-- Chat History List -->
+                    <div class="space-y-1 max-h-[42vh] overflow-y-auto pr-1">
+                        <div class="flex items-center justify-between px-2 mb-2">
+                            <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Recent Conversations</span>
+                            <span class="text-[10px] text-slate-400" x-text="filteredChats().length"></span>
+                        </div>
+
+                        <template x-for="(chat, index) in filteredChats()" :key="chat.id">
+                            <div :class="activeChatId === chat.id ? 'bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20' : 'hover:bg-slate-200/50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300'" class="group relative flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition-colors text-xs border border-transparent">
+                                <div @click="loadChat(chat)" class="flex items-center gap-2 truncate flex-1">
+                                    <i data-lucide="message-square" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                                    <span class="truncate font-medium" x-text="chat.title"></span>
+                                </div>
+
+                                <!-- Chat Options (Rename/Delete) -->
+                                <div class="hidden group-hover:flex items-center gap-1 bg-slate-200 dark:bg-slate-700 px-1 py-0.5 rounded-lg">
+                                    <button @click.stop="renameChat(chat)" title="Rename" class="p-1 text-slate-500 hover:text-indigo-500"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
+                                    <button @click.stop="deleteChat(chat.id)" title="Delete" class="p-1 text-slate-500 hover:text-red-500"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Bottom Sidebar Controls & System Stats -->
+                <div class="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+                    <!-- Import / Export Chat Buttons -->
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button @click="showExportModal = true" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 transition-colors">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
+                        </button>
+                        <button @click="triggerImport()" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 transition-colors">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import
+                        </button>
+                        <input type="file" id="import-file" @change="importChatFile($event)" class="hidden" accept=".json">
+                    </div>
+
+                    <!-- Offline Status & Hardware Info -->
+                    <div class="p-3 rounded-2xl bg-indigo-50 dark:bg-slate-800/40 border border-indigo-100 dark:border-slate-700/50 text-xs space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span class="font-medium text-slate-700 dark:text-slate-300">Offline Engine</span>
+                            </div>
+                            <span class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/50 px-2 py-0.5 rounded-full">GGUF v1.4</span>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                            <span x-text="'RAM: ' + currentRamUsage + ' / 16 GB'"></span>
+                            <span x-text="'GPU: ' + currentGpuUsage + '%'"></span>
+                        </div>
+                    </div>
+
+                    <!-- Settings, Theme Switch & Reset Onboarding -->
+                    <div class="flex items-center justify-between px-1">
+                        <button @click="showSettings = true" class="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-white">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                            <span>Settings</span>
+                        </button>
+                        <div class="flex items-center gap-1">
+                            <button @click="resetOnboarding()" title="Show Welcome Screen" class="p-2 rounded-xl bg-slate-200/60 dark:bg-slate-800 hover:text-indigo-500 transition-colors">
+                                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                            </button>
+                            <button @click="toggleTheme()" class="p-2 rounded-xl bg-slate-200/60 dark:bg-slate-800 hover:scale-105 transition-transform">
+                                <i x-show="!darkMode" data-lucide="moon" class="w-4 h-4 text-slate-700"></i>
+                                <i x-show="darkMode" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CHAT CONTENT AREA -->
+            <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+
+                <!-- UPGRADED TOP HEADER BAR -->
+                <header class="h-16 glass-card border-b border-white/40 dark:border-slate-800/60 flex items-center justify-between px-4 lg:px-8 z-10 shrink-0 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <!-- HAMBURGER BUTTON (MOBILE) -->
+                        <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-all border border-slate-200/60 dark:border-slate-700/60">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
+                        </button>
+
+                        <!-- UPGRADED MODEL SELECTOR PILL -->
+                        <div class="relative flex items-center">
+                            <div class="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/80 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500 transition-all cursor-pointer">
+                                <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+                                <i data-lucide="cpu" class="w-3.5 h-3.5 text-indigo-500"></i>
+                                <select x-model="selectedModel" class="appearance-none bg-transparent text-slate-800 dark:text-slate-100 text-xs font-bold focus:outline-none cursor-pointer pr-5 dark:bg-slate-800">
+                                    <template x-for="model in availableModels" :key="model.name">
+                                        <option :value="model.name" x-text="model.name" class="dark:bg-slate-800 dark:text-slate-100"></option>
+                                    </template>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 absolute right-2.5 pointer-events-none text-slate-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Header Options -->
+                    <div class="flex items-center gap-3">
+                        <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>100% Offline Engine</span>
+                        </div>
+                        <button @click="resetChat()" class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" title="New Chat Session">
+                            <i data-lucide="square-pen" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- CHAT BODY / SCROLL AREA -->
+                <div class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6" id="chat-box">
+
+                    <!-- DEFAULT HOME DASHBOARD (When no messages) -->
+                    <template x-if="messages.length === 0">
+                        <div class="max-w-xl mx-auto flex flex-col items-center justify-center min-h-[65vh] text-center space-y-6">
+
+                            <!-- Liquid Animated Orb Avatar -->
+                            <div class="relative">
+                                <div class="w-28 h-28 orb-3d flex items-center justify-center shadow-2xl relative">
+                                    <div class="flex gap-2">
+                                        <div class="w-3.5 h-7 bg-white/90 rounded-full orb-eye-dots"></div>
+                                        <div class="w-3.5 h-7 bg-white/90 rounded-full orb-eye-dots"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Hello!</h2>
+                                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">How can I help you offline today?</p>
+                            </div>
+
+                            <!-- Quick Action Buttons -->
+                            <div class="grid grid-cols-2 gap-3 w-full max-w-md pt-2">
+                                <button @click="useQuickPrompt('Create an image prompt for 3D graphics')" class="p-3.5 bg-white/60 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-white/60 dark:border-slate-700/50 rounded-2xl flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition-all hover:scale-[1.02]">
+                                    <i data-lucide="image" class="w-4 h-4 text-purple-500"></i>
+                                    <span>Create an image</span>
+                                </button>
+                                <button @click="useQuickPrompt('Give me 5 creative business ideas')" class="p-3.5 bg-white/60 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-white/60 dark:border-slate-700/50 rounded-2xl flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition-all hover:scale-[1.02]">
+                                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                                    <span>Give me ideas</span>
+                                </button>
+                                <button @click="useQuickPrompt('Write a Python script for finance tracking')" class="p-3.5 bg-white/60 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-white/60 dark:border-slate-700/50 rounded-2xl flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition-all hover:scale-[1.02]">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-blue-500"></i>
+                                    <span>Do the task</span>
+                                </button>
+                                <button @click="useQuickPrompt('Translate this text into Spanish')" class="p-3.5 bg-white/60 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-white/60 dark:border-slate-700/50 rounded-2xl flex items-center gap-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition-all hover:scale-[1.02]">
+                                    <i data-lucide="languages" class="w-4 h-4 text-emerald-500"></i>
+                                    <span>Translate text</span>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- CHAT MESSAGES STREAM -->
+                    <template x-for="(msg, index) in messages" :key="index">
+                        <div :class="msg.role === 'user' ? 'justify-end' : 'justify-start'" class="flex items-start gap-3 max-w-3xl mx-auto">
+
+                            <!-- AI Avatar -->
+                            <template x-if="msg.role === 'assistant'">
+                                <div class="w-8 h-8 rounded-full orb-3d shrink-0 flex items-center justify-center text-[10px] text-white font-bold">AI</div>
+                            </template>
+
+                            <!-- Message Bubble -->
+                            <div :class="msg.role === 'user'
+                                ? 'bg-indigo-600 text-white rounded-3xl rounded-tr-sm'
+                                : 'glass-card border border-white/60 dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-3xl rounded-tl-sm'"
+                                class="p-4 max-w-[85%] shadow-sm text-sm">
+
+                                <div x-html="renderMarkdown(msg.content)"></div>
+
+                                <!-- Assistant Message Toolbar -->
+                                <template x-if="msg.role === 'assistant'">
+                                    <div class="flex items-center gap-3 mt-3 pt-2 border-t border-slate-200/40 dark:border-slate-700/40 text-slate-400 text-xs">
+                                        <button @click="copyText(msg.content)" class="hover:text-indigo-500 flex items-center gap-1 transition-colors">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                            <span>Copy</span>
+                                        </button>
+                                        <button @click="regenerateResponse(index)" class="hover:text-indigo-500 flex items-center gap-1 transition-colors">
+                                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                            <span>Regenerate</span>
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- User Avatar -->
+                            <template x-if="msg.role === 'user'">
+                                <div class="w-8 h-8 rounded-full bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 shrink-0 flex items-center justify-center text-xs font-bold">U</div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Generating Indicator -->
+                    <div x-show="isGenerating" class="flex items-center gap-3 max-w-3xl mx-auto">
+                        <div class="w-8 h-8 rounded-full orb-3d shrink-0 flex items-center justify-center text-[10px] text-white font-bold">AI</div>
+                        <div class="glass-card p-3 rounded-2xl flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-bounce"></span>
+                            <span class="w-2 h-2 rounded-full bg-purple-500 animate-bounce [animation-delay:0.2s]"></span>
+                            <span class="w-2 h-2 rounded-full bg-pink-500 animate-bounce [animation-delay:0.4s]"></span>
+                            <span class="text-xs text-slate-400 font-medium ml-1">Thinking offline...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPGRADED PROMPT BOX CONTAINER (NO MICROPHONE, SLEEK DESIGN) -->
+                <div class="p-3 lg:p-4 max-w-4xl w-full mx-auto shrink-0 mb-2">
+                    <div class="glass-card border border-white/80 dark:border-slate-700/60 rounded-3xl p-3 shadow-2xl transition-all focus-within:ring-2 focus-within:ring-indigo-500/50 focus-within:border-indigo-500/80 relative bg-white/70 dark:bg-slate-900/80">
+                        <form @submit.prevent="sendMessage()" class="flex flex-col gap-2">
+                            <!-- Attached File Badge Indicator -->
+                            <template x-if="attachedFile">
+                                <div class="flex items-center gap-2 px-2 py-1 mx-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-600 dark:text-indigo-400 w-fit">
+                                    <i data-lucide="file" class="w-3.5 h-3.5"></i>
+                                    <span class="font-medium" x-text="attachedFile.name + ' (' + attachedFile.size + ')'"></span>
+                                    <button type="button" @click="removeAttachedFile()" class="p-0.5 rounded-full hover:bg-indigo-500/20 text-indigo-500">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </template>
+
+                            <!-- Text Input -->
+                            <div class="flex items-center gap-2 px-2">
+                                <input
+                                    type="text"
+                                    x-model="userInput"
+                                    @keydown.enter.prevent="sendMessage()"
+                                    placeholder="Ask me anything... (e.g. Write Python script, analyze text)"
+                                    class="w-full bg-transparent border-none text-slate-800 dark:text-slate-100 text-sm focus:outline-none placeholder:text-slate-400 font-medium py-1">
+                            </div>
+
+                            <!-- Bottom Toolbar inside Prompt Box -->
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-200/40 dark:border-slate-800/60 text-xs px-1">
+                                <!-- Attach File Tool -->
+                                <div class="flex items-center gap-2">
+                                    <button type="button" @click="$refs.fileInput.click()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium transition-colors text-xs" title="Attach Document or Image">
+                                        <i data-lucide="paperclip" class="w-3.5 h-3.5 text-indigo-500"></i>
+                                        <span class="hidden sm:inline">Attach File</span>
+                                    </button>
+                                    <input type="file" x-ref="fileInput" @change="handleFileAttachment($event)" class="hidden">
+
+                                    <span class="h-3 w-[1px] bg-slate-300 dark:bg-slate-700"></span>
+
+                                    <!-- Model Indicator Tag -->
+                                    <span class="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                                        <i data-lucide="sparkles" class="w-3 h-3 text-amber-500"></i>
+                                        <span x-text="selectedModel"></span>
+                                    </span>
+                                </div>
+
+                                <!-- Action Button (SEND OR STOP) -->
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] text-slate-400 hidden sm:inline">Press Enter ↵</span>
+
+                                    <template x-if="!isGenerating">
+                                        <button
+                                            type="submit"
+                                            :disabled="!userInput.trim()"
+                                            class="px-4 py-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-md hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-1.5">
+                                            <span>Send</span>
+                                            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </template>
+
+                                    <template x-if="isGenerating">
+                                        <button
+                                            type="button"
+                                            @click="stopGeneration()"
+                                            class="px-4 py-2 rounded-2xl bg-red-500/90 hover:bg-red-600 text-white text-xs font-semibold shadow-md active:scale-95 transition-all flex items-center gap-1.5 animate-pulse">
+                                            <span>Stop</span>
+                                            <i data-lucide="square" class="w-3 h-3"></i>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="text-[10px] text-center text-slate-400 mt-2 font-medium">
+                        LocalMind runs 100% locally. Private conversations, zero cloud tracking.
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODALS (Settings & Export Options) -->
+        <!-- ========================================================= -->
+
+        <!-- SETTINGS MODAL -->
+        <div x-show="showSettings" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div @click.away="showSettings = false" class="glass-card w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-indigo-500"></i>
+                        LocalMind Settings
+                    </h3>
+                    <button @click="showSettings = false" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Context Length (Tokens)</label>
+                        <input type="range" min="2048" max="16384" step="1024" class="w-full accent-indigo-600">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">CPU Threads</label>
+                        <input type="number" value="8" class="w-full p-2 bg-slate-100 dark:bg-slate-800 border rounded-xl border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+                    </div>
+                    <div class="flex items-center justify-between py-2">
+                        <span class="font-semibold text-slate-700 dark:text-slate-300">GPU Offload (VRAM Acceleration)</span>
+                        <input type="checkbox" checked class="w-4 h-4 accent-indigo-600">
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button @click="showSettings = false" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold shadow-md">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPORT MODAL -->
+        <div x-show="showExportModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div @click.away="showExportModal = false" class="glass-card w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">Export Chat History</h3>
+                <p class="text-xs text-slate-500">Choose a format to download your conversation:</p>
+                <div class="space-y-2">
+                    <button @click="exportChat('txt')" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold text-left transition-colors flex items-center justify-between">
+                        <span>Text File (.txt)</span>
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                    </button>
+                    <button @click="exportChat('markdown')" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold text-left transition-colors flex items-center justify-between">
+                        <span>Markdown (.md)</span>
+                        <i data-lucide="file-code" class="w-4 h-4"></i>
+                    </button>
+                    <button @click="exportChat('json')" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-semibold text-left transition-colors flex items-center justify-between">
+                        <span>JSON Data (.json)</span>
+                        <i data-lucide="file-json" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <button @click="showExportModal = false" class="w-full mt-2 py-2 text-xs text-slate-400 hover:text-slate-600">Cancel</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- ========================================================= -->
+    <!-- ALPINE APP LOGIC -->
+    <!-- ========================================================= -->
+    <script>
+        function localMindApp() {
+            return {
+                currentScreen: 'welcome',
+                darkMode: false,
+                sidebarOpen: false,
+                showSettings: false,
+                showExportModal: false,
+                searchQuery: '',
+                userInput: '',
+                isGenerating: false,
+                selectedModel: 'Gemma',
+
+                availableModels: [
+                    { name: 'Llama' },
+                    { name: 'Gemma' },
+                    { name: 'Qwen' },
+                    { name: 'DeepSeek' },
+                    { name: 'Mistral' },
+                    { name: 'Phi' }
+                ],
+
+                chatHistory: [],
+                activeChatId: null,
+                messages: [],
+                currentRamUsage: '3.2',
+                currentGpuUsage: '15',
+                attachedFile: null,
+
+                init() {
+                    // Load chat list from local storage or set default
+                    const savedChats = localStorage.getItem('localmind_chats');
+                    if (savedChats) {
+                        try {
+                            this.chatHistory = JSON.parse(savedChats);
+                        } catch (e) {
+                            this.chatHistory = [];
+                        }
+                    }
+                    if (!this.chatHistory || this.chatHistory.length === 0) {
+                        this.chatHistory = [
+                            { id: 1, title: 'Finance Tracker Setup', messages: [{ role: 'assistant', content: 'Let us build a fully offline local finance tracker script.' }] },
+                            { id: 2, title: 'Python Offline FastAPI', messages: [{ role: 'assistant', content: 'You can build fully local API endpoints with FastAPI and Pydantic.' }] },
+                            { id: 3, title: 'Local Machine Learning', messages: [{ role: 'assistant', content: 'Running lightweight GGUF models directly on private RAM is incredibly fast and secure.' }] }
+                        ];
+                        localStorage.setItem('localmind_chats', JSON.stringify(this.chatHistory));
+                    }
+
+                    // Load active chat selection from local storage
+                    const savedActiveId = localStorage.getItem('localmind_active_chat_id');
+                    if (savedActiveId) {
+                        this.activeChatId = parseInt(savedActiveId, 10);
+                        const chat = this.chatHistory.find(c => c.id === this.activeChatId);
+                        if (chat) {
+                            this.messages = chat.messages || [];
+                        } else {
+                            this.selectFirstChat();
+                        }
+                    } else {
+                        this.selectFirstChat();
+                    }
+
+                    // Check persistent onboarding
+                    const onboarded = localStorage.getItem('localmind_onboarded');
+                    if (onboarded === 'true') {
+                        this.currentScreen = 'chat';
+                    } else {
+                        this.currentScreen = 'welcome';
+                    }
+
+                    if (localStorage.getItem('localmind_theme') === 'dark') {
+                        this.darkMode = true;
+                    }
+
+                    // Simulate slight RAM / GPU fluctuations representing active AI stats
+                    setInterval(() => {
+                        let baseRam = 3.1;
+                        if (this.isGenerating) {
+                            baseRam = 5.4 + Math.random();
+                            this.currentGpuUsage = Math.floor(65 + Math.random() * 25);
+                        } else {
+                            baseRam = 3.1 + Math.random() * 0.4;
+                            this.currentGpuUsage = Math.floor(8 + Math.random() * 12);
+                        }
+                        this.currentRamUsage = baseRam.toFixed(1);
+                    }, 2000);
+
+                    this.$nextTick(() => {
+                        lucide.createIcons();
+                    });
+                },
+
+                selectFirstChat() {
+                    if (this.chatHistory.length > 0) {
+                        this.activeChatId = this.chatHistory[0].id;
+                        this.messages = this.chatHistory[0].messages || [];
+                        localStorage.setItem('localmind_active_chat_id', this.activeChatId.toString());
+                    } else {
+                        this.activeChatId = null;
+                        this.messages = [];
+                    }
+                },
+
+                completeOnboarding() {
+                    localStorage.setItem('localmind_onboarded', 'true');
+                    this.currentScreen = 'chat';
+                    this.$nextTick(() => { lucide.createIcons(); });
+                },
+
+                resetOnboarding() {
+                    localStorage.removeItem('localmind_onboarded');
+                    this.currentScreen = 'welcome';
+                    this.$nextTick(() => { lucide.createIcons(); });
+                },
+
+                toggleTheme() {
+                    this.darkMode = !this.darkMode;
+                    localStorage.setItem('localmind_theme', this.darkMode ? 'dark' : 'light');
+                },
+
+                filteredChats() {
+                    if (!this.searchQuery.trim()) return this.chatHistory;
+                    return this.chatHistory.filter(c => c.title.toLowerCase().includes(this.searchQuery.toLowerCase()));
+                },
+
+                useQuickPrompt(promptText) {
+                    this.userInput = promptText;
+                    this.sendMessage();
+                },
+
+                handleFileAttachment(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        this.attachedFile = {
+                            name: file.name,
+                            size: (file.size / 1024).toFixed(1) + ' KB',
+                            type: file.type
+                        };
+                    }
+                    // Reset value so same file can be attached again
+                    event.target.value = '';
+                },
+
+                removeAttachedFile() {
+                    this.attachedFile = null;
+                },
+
+                sendMessage() {
+                    if ((!this.userInput.trim() && !this.attachedFile) || this.isGenerating) return;
+
+                    let finalQuery = this.userInput;
+                    let displayMessage = finalQuery;
+
+                    if (this.attachedFile) {
+                        displayMessage = `📎 *Attached File: ${this.attachedFile.name} (${this.attachedFile.size})*\n\n` + finalQuery;
+                    }
+
+                    this.messages.push({ role: 'user', content: displayMessage });
+                    const savedQuery = finalQuery || "Attached file review";
+                    const savedAttached = this.attachedFile;
+
+                    this.userInput = '';
+                    this.attachedFile = null;
+                    this.isGenerating = true;
+
+                    // Save message state immediately in localStorage
+                    this.updateActiveChatMessages();
+
+                    this.scrollToBottom();
+
+                    let tokenIndex = 0;
+                    let fullText = `**LocalMind Response (${this.selectedModel}):**\n\nI have processed your request offline.\n\n`;
+                    if (savedAttached) {
+                        fullText += `Successfully parsed your attached offline file: **${savedAttached.name}**.\n\n`;
+                    }
+                    fullText += `Here is your customized response:\n\n\`\`\`python\n# 100% Offline ${this.selectedModel} GGUF Execution\ndef localmind_action():\n    print("Processing local query: ${savedQuery.replace(/"/g, '\\"')}")\n    return "Completely Private Offline Execution Successful!"\n\`\`\``;
+
+                    // Pre-allocate assistant message
+                    const assistantIndex = this.messages.length;
+                    this.messages.push({ role: 'assistant', content: '' });
+
+                    const tokens = fullText.split(' ');
+
+                    const streamToken = () => {
+                        if (!this.isGenerating) return;
+                        if (tokenIndex < tokens.length) {
+                            this.messages[assistantIndex].content += (tokenIndex === 0 ? '' : ' ') + tokens[tokenIndex];
+                            tokenIndex++;
+                            this.scrollToBottom();
+                            this.timer = setTimeout(streamToken, 60);
+                        } else {
+                            this.isGenerating = false;
+                            this.updateActiveChatMessages();
+                            this.$nextTick(() => {
+                                lucide.createIcons();
+                                hljs.highlightAll();
+                                this.scrollToBottom();
+                            });
+                        }
+                    };
+
+                    this.timer = setTimeout(streamToken, 300);
+                },
+
+                updateActiveChatMessages() {
+                    const chatIndex = this.chatHistory.findIndex(c => c.id === this.activeChatId);
+                    if (chatIndex !== -1) {
+                        this.chatHistory[chatIndex].messages = this.messages;
+                        if (this.messages.length > 0 && this.chatHistory[chatIndex].title === 'New Chat Session') {
+                            // Extract title from first message
+                            const firstUserMsg = this.messages.find(m => m.role === 'user');
+                            if (firstUserMsg) {
+                                let cleanTitle = firstUserMsg.content.replace(/📎 \*Attached File:[^*]+\*\n\n/, '').slice(0, 30);
+                                if (cleanTitle.length >= 30) cleanTitle += '...';
+                                this.chatHistory[chatIndex].title = cleanTitle || 'New Chat Session';
+                            }
+                        }
+                        this.saveChatsToLocalStorage();
+                    }
+                },
+
+                stopGeneration() {
+                    if (this.timer) clearTimeout(this.timer);
+                    this.isGenerating = false;
+                    this.updateActiveChatMessages();
+                    this.$nextTick(() => {
+                        lucide.createIcons();
+                        hljs.highlightAll();
+                        this.scrollToBottom();
+                    });
+                },
+
+                regenerateResponse(index) {
+                    if (this.isGenerating) return;
+                    this.isGenerating = true;
+
+                    // Clear previous answer or target index
+                    this.messages[index].content = "";
+                    let tokenIndex = 0;
+                    let fullText = `**Regenerated Offline Response using ${this.selectedModel}:**\n\nI have re-processed your offline request safely.\n\n\`\`\`javascript\n// Pure local processing\nconsole.log("Regenerated offline response.");\n\`\`\``;
+
+                    const tokens = fullText.split(' ');
+
+                    const streamToken = () => {
+                        if (!this.isGenerating) return;
+                        if (tokenIndex < tokens.length) {
+                            this.messages[index].content += (tokenIndex === 0 ? '' : ' ') + tokens[tokenIndex];
+                            tokenIndex++;
+                            this.scrollToBottom();
+                            this.timer = setTimeout(streamToken, 60);
+                        } else {
+                            this.isGenerating = false;
+                            this.updateActiveChatMessages();
+                            this.$nextTick(() => {
+                                lucide.createIcons();
+                                hljs.highlightAll();
+                                this.scrollToBottom();
+                            });
+                        }
+                    };
+
+                    this.timer = setTimeout(streamToken, 200);
+                },
+
+                resetChat() {
+                    const newId = Date.now();
+                    const newChat = {
+                        id: newId,
+                        title: 'New Chat Session',
+                        messages: []
+                    };
+                    this.chatHistory.unshift(newChat);
+                    this.activeChatId = newId;
+                    this.messages = [];
+                    this.saveChatsToLocalStorage();
+                    this.$nextTick(() => { lucide.createIcons(); });
+                },
+
+                loadChat(chat) {
+                    this.activeChatId = chat.id;
+                    this.messages = chat.messages || [];
+                    localStorage.setItem('localmind_active_chat_id', chat.id.toString());
+                    this.sidebarOpen = false;
+                    this.$nextTick(() => {
+                        lucide.createIcons();
+                        hljs.highlightAll();
+                        this.scrollToBottom();
+                    });
+                },
+
+                renameChat(chat) {
+                    const newTitle = prompt("Enter new title for chat:", chat.title);
+                    if (newTitle && newTitle.trim()) {
+                        chat.title = newTitle.trim();
+                        this.saveChatsToLocalStorage();
+                    }
+                },
+
+                deleteChat(chatId) {
+                    if (confirm("Are you sure you want to delete this chat?")) {
+                        this.chatHistory = this.chatHistory.filter(c => c.id !== chatId);
+                        this.saveChatsToLocalStorage();
+                        if (this.activeChatId === chatId) {
+                            this.selectFirstChat();
+                        }
+                    }
+                },
+
+                saveChatsToLocalStorage() {
+                    localStorage.setItem('localmind_chats', JSON.stringify(this.chatHistory));
+                },
+
+                exportChat(format) {
+                    let content = "";
+                    let fileType = "text/plain;charset=utf-8";
+                    let fileExt = "txt";
+
+                    if (format === 'json') {
+                        content = JSON.stringify(this.messages, null, 2);
+                        fileType = "application/json;charset=utf-8";
+                        fileExt = "json";
+                    } else if (format === 'markdown') {
+                        content = `# LocalMind Chat Export\n\n`;
+                        this.messages.forEach(msg => {
+                            const sender = msg.role === 'user' ? 'User' : 'LocalMind AI';
+                            content += `### **${sender}**:\n${msg.content}\n\n---\n\n`;
+                        });
+                        fileExt = "md";
+                    } else { // txt
+                        content = `LocalMind Chat Export\n=====================\n\n`;
+                        this.messages.forEach(msg => {
+                            const sender = msg.role === 'user' ? 'User' : 'LocalMind AI';
+                            content += `[${sender}]: ${msg.content}\n\n`;
+                        });
+                        fileExt = "txt";
+                    }
+
+                    let filename = `localmind_chat_export.${fileExt}`;
+                    let blob = new Blob([content], { type: fileType });
+                    let url = URL.createObjectURL(blob);
+                    let a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.click();
+                    this.showExportModal = false;
+                },
+
+                triggerImport() {
+                    document.getElementById('import-file').click();
+                },
+
+                importChatFile(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            try {
+                                const importedMessages = JSON.parse(e.target.result);
+                                if (Array.isArray(importedMessages)) {
+                                    const newId = Date.now();
+                                    const newChat = {
+                                        id: newId,
+                                        title: 'Imported Chat - ' + new Date().toLocaleDateString(),
+                                        messages: importedMessages
+                                    };
+                                    this.chatHistory.unshift(newChat);
+                                    this.activeChatId = newId;
+                                    this.messages = importedMessages;
+                                    this.saveChatsToLocalStorage();
+                                    alert("Chat imported successfully!");
+                                    this.$nextTick(() => {
+                                        lucide.createIcons();
+                                        this.scrollToBottom();
+                                    });
+                                } else {
+                                    alert("Invalid format: JSON file must contain a list of chat messages.");
+                                }
+                            } catch (err) {
+                                alert("Invalid chat JSON file.");
+                            }
+                        };
+                        reader.readAsText(file);
+                    }
+                },
+
+                copyText(text) {
+                    navigator.clipboard.writeText(text);
+                    alert("Copied to clipboard!");
+                },
+
+                renderMarkdown(content) {
+                    return marked.parse(content);
+                },
+
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const box = document.getElementById('chat-box');
+                        if (box) box.scrollTop = box.scrollHeight;
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
